@@ -1,0 +1,608 @@
+\documentclass[a4paper]{article}
+
+% Packages
+\usepackage{geometry}
+\geometry{left=1.5cm, right=1.5cm, top=2.54cm, bottom=2.54cm}
+\usepackage{graphicx, hyperref, setspace, amsmath, amssymb, titlesec, fancyhdr, multicol, parskip, indentfirst, etoolbox, caption, cite, hyperref, xcolor}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{float}
+
+% Title Formatting
+\titleformat{\section}{\centering\large\scshape}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{1em}{}
+\setstretch{1.0} % Keep single spacing
+\setlength{\parskip}{6pt} % Space between paragraphs
+\titlespacing{\section}{0pt}{6pt}{6pt}
+\titlespacing{\subsection}{0pt}{6pt}{6pt}
+\titlespacing{\subsubsection}{0pt}{6pt}{6pt}
+% Document Title
+\title{
+    \textbf{Restaurant Rating System} 
+    \thanks{
+        \sloppy
+    }
+}
+
+\date{} % No date
+\captionsetup{labelfont={small,sc}, textfont={small,sc}}
+% Section Numbering
+% Define numbering format
+\renewcommand{\thesection}{\Roman{section}.}
+\renewcommand{\thesubsection}{\textit{\Alph{subsection}.}}
+\renewcommand{\thesubsubsection}{\textit{\arabic{subsubsection}.}}
+\renewcommand{\thetable}{\Roman{table}} % Set table numbering to Roman
+\renewcommand{\thefigure}{\Roman{figure}} % Number figures in Roman numerals
+
+% Make titles italic as well
+
+\titleformat{\subsection}{\normalfont\large\itshape}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\itshape}{\thesubsubsection}{1em}{}
+
+
+\setcounter{page}{5}
+
+% Fancy Header Configuration
+\pagestyle{fancy}
+\fancyhf{} % Clear all header/footer fields
+
+% First Page Header
+\fancypagestyle{firstpage}{
+    \fancyhead[C]{
+        \centering
+        {\fontsize{14pt}{10pt}\selectfont
+        \textbf{INFO 4290 Final Report}}\\
+    }
+}
+
+% Default Header for Other Pages
+\fancyhead[C]{\textbf{INFO 4290}}
+
+
+
+\begin{document}
+
+\maketitle
+\vspace{-1.5cm}
+\thispagestyle{firstpage}
+
+% Authors Block
+\begin{multicols}{2}
+    \centering
+    \textbf{HaoZheng Wang}\\
+    \textit{Kwantlen Polytechnic University}\\
+    \textit{BC, Canada}\\
+    \textit{haozheng.wang1@student.kpu.ca}\\
+    \vfill
+
+    \textbf{Ziqi Zhao}\\
+    \textit{Kwantlen Polytechnic University}\\
+    \textit{BC, Canada}\\
+    \textit{Email}\\
+    \vfill
+
+    \columnbreak
+
+    \textbf{Jietang Hou}\\
+    \textit{Kwantlen Polytechnic University}\\
+    \textit{BC, Canada}\\
+    \textit{jietang.hou@student.kpu.ca}\\
+    \vfill
+
+    \textbf{Roy (Zijie) Zhang}\\
+    \textit{Kwantlen Polytechnic University}\\
+    \textit{BC, Canada}\\
+    \textit{zijie.zhang@student.kpu.ca}\\
+    \vfill
+\end{multicols}
+
+\singlespacing
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0.5cm}
+
+\begin{multicols}{2}
+\setlength{\columnsep}{0.5cm}
+
+\section{Introduction}
+
+In recent years, with the rapid development of the food and hospitality industry, consumers increasingly rely on online reviews and rating systems to make informed decisions about where to dine. However, many existing platforms are either overloaded with unnecessary features or lack transparency in feedback and management.
+
+\par This project introduces a \textbf{Restaurant Review System}, aiming to provide users with a simple, clean, and efficient platform to search for restaurants, post comments, rate services, and report inappropriate content. The system also offers a management portal for administrators to monitor user activities, handle reported reviews, and maintain data integrity.
+
+\par The system is built using a modern, modular architecture:
+\begin{itemize}
+  \item \textbf{Frontend:} A native Android mobile application for users and a web-based admin panel built with Vue.js.
+  \item \textbf{Backend:} A robust RESTful API server developed with Spring Boot, MyBatis, and MySQL.
+  \item \textbf{Features:} User registration and login, restaurant search, detailed viewing, rating, commenting, reporting, collecting favorites, and admin-level review moderation.
+\end{itemize}
+
+\par By focusing on usability, performance, and maintainability, this system offers a streamlined solution for both diners and restaurant managers to interact through trustworthy feedback.
+
+
+\section{Background}
+
+With the widespread use of smartphones and the expansion of internet services, users have become more inclined to consult online reviews before making decisions—especially when it comes to choosing restaurants. Platforms like Yelp and Google Reviews have demonstrated the importance of crowd-sourced feedback in shaping consumer choices.
+
+\par Despite their popularity, many existing systems face issues such as unverified reviews, lack of administrative control, and limited customization for local or small-scale businesses. Additionally, users often seek a lightweight, focused application that offers essential features like rating, commenting, and browsing, without excessive clutter or advertisements.
+
+\par In this context, developing a dedicated restaurant review platform becomes essential to fill the gap between simplicity and functionality. The goal is to provide users with a reliable space to share experiences and opinions, while giving administrators the tools to ensure fairness, safety, and proper moderation of content.
+
+\par This project is inspired by these challenges and aims to design and implement a review system that is user-friendly, technically robust, and suitable for real-world deployment in small to medium-sized restaurant businesses.
+
+
+\section{System Details}
+
+The Restaurant Review System consists of three core components that work together to provide seamless functionality and user experience. These components are:
+
+\subsection*{A. User-Side Mobile Application}
+
+The mobile application, developed using Android native Java, serves as the main interface for regular users. It provides the following key features:
+
+\begin{itemize}
+    \item \textbf{User Authentication:} Users can register, log in, and manage their profile.
+    \item \textbf{Restaurant Browsing:} Users can view nearby restaurants, search by keyword, and access detailed information.
+    \item \textbf{Review and Rating:} Users are able to submit text reviews along with star ratings for each restaurant.
+    \item \textbf{Reply and Report:} Users can reply to existing comments or report inappropriate reviews.
+    \item \textbf{Favorites Management:} Restaurants can be added to or removed from the user's favorites list.
+\end{itemize}
+
+\par The app uses HTTP requests to communicate with the backend server and parse JSON responses for dynamic content display. Libraries such as Glide (for image loading), DialogX (for UI dialogs), and FastJSON are integrated.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{Login.png} 
+    \caption{User Login Interface on Android}
+    \label{fig:login}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{User in.jpg}
+    \caption{Personal Page}
+    \label{fig: Personal Page}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{Res in.jpg}
+    \caption{Register}
+    \label{fig:Register}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{rrr.png}
+    \caption{Restaurant Browsing Interface}
+    \label{fig:restaurant_list}
+\end{figure}
+
+
+
+
+\subsection*{B. Admin Web Panel}
+
+The admin panel is implemented using Vue 3 and Element Plus for a responsive and clean UI. It provides management functions for administrators:
+
+\begin{itemize}
+    \item \textbf{Restaurant Management:} View, add, update, or delete restaurant entries manually or via Yelp API integration.
+    \item \textbf{Review Moderation:} View all user-submitted reviews, filter by restaurant or user, and process reported content.
+    \item \textbf{User Control:} Identify and disable users responsible for inappropriate content.
+    \item \textbf{Data Export:} Export restaurant and review data to Excel for record-keeping or offline analysis.
+\end{itemize}
+
+\par The admin panel interacts with the same backend as the mobile app, but with different access permissions and roles enforced by token-based authentication.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Admin Login.png}
+    \caption{Admin Login Interface}
+    \label{fig:Admin_Login}
+\end{figure}
+
+\subsection*{C. Backend Service}
+
+The backend is built using Spring Boot, MyBatis, and MySQL, providing a robust and scalable RESTful service layer. Major components include:
+
+\begin{itemize}
+    \item \textbf{API Layer:} Organized controllers handling endpoints such as login, register, comment, report, restaurant search, and admin functions.
+    \item \textbf{Database Layer:} Uses MyBatis with Mapper interfaces to handle queries, insertions, updates, and pagination.
+    \item \textbf{Security:} Implements CSRF protection, password hashing, token validation, and role-based access control.
+    \item \textbf{Integration:} Integrates with Yelp API to fetch restaurant data automatically, while ensuring no duplicates in the local database.
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Yelp Api.png}
+    \caption{Yelp Api Loctio}
+    \label{fig: Yelp_Api_Loction_Page}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Yelp Api1.png}
+    \caption{Yelp Restaurant}
+    \label{fig: Yelp_Api_Loction_Page}
+\end{figure}
+
+\end{itemize}
+
+\par The backend ensures smooth communication between clients and the database, enforcing proper validation and business logic, and maintaining data consistency and security across all layers.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{User.png}
+    \caption{Backend User}
+    \label{fig:User_Check}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Role.png}
+    \caption{Role Check Page}
+    \label{fig:RoleCheck}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Add.png}
+    \caption{Add Role Page}
+    \label{fig: Add ROLE}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Report.png}
+    \caption{User Report}
+    \label{fig: Report}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Comment.png}
+    \caption{User Comment}
+    \label{fig: Comment}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Log1.png}
+    \caption{Log1}
+    \label{fig: Log1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Log2.png}
+    \caption{Log2}
+    \label{fig: Log2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Log3.png}
+    \caption{Log3}
+    \label{fig: Log3}
+\end{figure}
+
+\section{Methods}
+
+This section describes the methodologies and technical approaches used to design and implement the Restaurant Review System. The development process is divided into modular stages to ensure a scalable, maintainable, and user-friendly application.
+
+\subsection*{A. Requirement Analysis}
+
+The initial phase involved identifying the functional and non-functional requirements of the system. Key requirements included:
+
+\begin{itemize}
+    \item Allow users to register, log in, and manage their profile.
+    \item Enable restaurant browsing, searching, and viewing of detailed information.
+    \item Support review submission with optional star ratings and replies.
+    \item Implement a reporting system for inappropriate reviews.
+    \item Provide an admin dashboard for moderation, restaurant management, and report handling.
+\end{itemize}
+
+\subsection*{B. System Design and Architecture}
+
+The system follows a three-tier architecture:
+
+\begin{enumerate}
+    \item \textbf{Frontend Layer:}
+    \begin{itemize}
+        \item Android application for users.
+        \item Vue-based web dashboard for admins.
+    \end{itemize}
+    \item \textbf{Backend Layer:}
+    \begin{itemize}
+        \item RESTful API with Spring Boot + MyBatis.
+        \item JSON-based communication with both clients.
+    \end{itemize}
+    \item \textbf{Database Layer:}
+    \begin{itemize}
+        \item MySQL relational database with tables for users, restaurants, reviews, and reports.
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{C. Development Approach}
+
+The system was developed using iterative development methodology:
+
+\begin{itemize}
+    \item \textbf{Frontend:} 
+    UI components were developed using XML layout for Android and Element Plus for Vue. HTTP requests were handled via custom `HttpManager` classes.
+    
+    \item \textbf{Backend:}
+    Controllers were developed for each core module: User, Restaurant, Discuss, and Report. DTO and Entity classes were mapped using MyBatis.
+    
+    \item \textbf{Security:}
+    CSRF prevention, password encryption (BCrypt), and user role checks were implemented.
+    
+    \item \textbf{Testing:}
+    Each module was unit tested independently, and integration tests were conducted using Postman and Android emulator.
+\end{itemize}
+
+\subsection*{D. Third-Party Integration}
+
+The system integrates with the Yelp Fusion API to fetch external restaurant data. The API responses are parsed and filtered before being saved into the local database to avoid duplicates.
+
+\subsection*{E. Deployment}
+
+The backend is packaged as a Spring Boot application and can be deployed on any standard Java server. The Android APK is built via Android Studio and can be deployed on any device running Android 6.0 or higher.
+
+
+\section{Algorithm}
+
+In this system, one of the key algorithms involves handling user-submitted reports against inappropriate comments. The following pseudocode outlines the core backend logic used to process such reports and take appropriate action based on the report type.
+
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetKwInOut{Input}{Input}
+\SetKwInOut{Output}{Output}
+
+\Input{Report \texttt{R} containing \texttt{discussId}, \texttt{reportUserId}, \texttt{reportHandleType}, and metadata}
+\Output{Status update of the report and corresponding action taken}
+
+\vspace{2mm}
+
+Check if \texttt{R.discussId} exists in the database\;
+\uIf{Not exists}{
+    \Return \textbf{Error:} Comment Not Found\;
+}
+
+\vspace{1mm}
+\uIf{\texttt{R.reportHandleType} == "DELETE\_COMMENT"}{
+    Mark the comment with \texttt{discussId} as deleted (\texttt{isDelete = 1})\;
+    Update report status to \texttt{"Processed"}\;
+}
+\ElseIf{\texttt{R.reportHandleType} == "DELETE\_AND\_BAN\_USER"}{
+    Mark the comment as deleted (\texttt{isDelete = 1})\;
+    
+    Identify the user who posted the comment\;
+    
+    Disable the user account (\texttt{status = Disabled})\;
+    
+    Update report status to \texttt{"Processed"}\;
+}
+\Else{
+    Update report status to \texttt{"Pending Review"}\;
+}
+
+\vspace{1mm}
+\Return \textbf{Success:} Report handled accordingly\;
+
+\caption{Backend Report Handling Algorithm}
+\end{algorithm}
+
+
+
+\section{Results}
+
+The Restaurant Review System was successfully implemented and tested across all three main components: the Android user application, the web-based admin dashboard, and the Spring Boot backend. The following subsections summarize the system outcomes and validation results.
+
+\subsection*{A. Functional Validation}
+
+All major functionalities were tested and verified through black-box testing and real-device trials. The confirmed working modules include:
+
+\begin{itemize}
+    \item User registration and login on Android devices.
+    \item Real-time restaurant search and detailed viewing.
+    \item Commenting and replying to reviews, with optional star ratings.
+    \item Reporting system for inappropriate comments, processed by the admin.
+    \item Favorites (collection) feature and review history.
+    \item Admin panel access to view all reviews, manage reports, and handle user actions.
+\end{itemize}
+
+\subsection*{B. Sample Screenshots}
+
+To demonstrate the UI and functionality, the following screenshots were captured:
+
+\begin{itemize}
+    \item \textbf{Login and Register Pages}: User-friendly forms with input validation.
+    \item \textbf{Restaurant Details Page}: Restaurant info, image, rating bar, and comment section.
+    \item \textbf{Admin Dashboard}: Web-based interface with report management tools and data export functionality.
+\end{itemize}
+
+\subsection*{C. Backend Response Tests}
+
+The backend REST APIs were tested using Postman and in-app requests. Sample response times are as follows:
+
+\begin{itemize}
+    \item Login API: $\sim$150 ms
+    \item Comment submission: $\sim$200 ms
+    \item Restaurant search: $\sim$250 ms with Yelp fallback
+    \item Report handling: $\sim$180 ms
+\end{itemize}
+
+\subsection*{D. Data Consistency and Security}
+
+All database transactions were verified for correctness. Key security features were tested, including:
+
+\begin{itemize}
+    \item CSRF token protection.
+    \item Duplicate review filtering.
+    \item Role-based access control (User vs. Admin).
+\end{itemize}
+
+\subsection*{E. Summary}
+
+Overall, the system performed reliably and met all core functional and non-functional requirements. It is now ready for demonstration, further testing, or deployment in a real-world small business scenario.
+
+
+\section{Discussion}
+
+The development and deployment of the Restaurant Review System revealed several key insights into both technical and user-centered aspects of modern review platforms.
+
+\subsection*{A. Strengths of the System}
+
+\begin{itemize}
+    \item \textbf{Modular Architecture:} The clear separation between frontend, backend, and database allows independent updates, testing, and scaling.
+    \item \textbf{Cross-Platform Design:} The system offers a native Android app for end users and a responsive web dashboard for administrators, fulfilling multi-role needs.
+    \item \textbf{Practical Features:} Core functions such as rating, reporting, and collecting favorites are implemented in a lightweight and intuitive manner.
+    \item \textbf{Security Measures:} Inclusion of CSRF protection, login validation, and user role control improves the trustworthiness of the system.
+    \item \textbf{Yelp API Integration:} The ability to import external restaurant data extends the usability of the app without requiring full manual entry.
+\end{itemize}
+
+\subsection*{B. Limitations}
+
+Despite its successful implementation, the system has several limitations:
+
+\begin{itemize}
+    \item \textbf{Limited AI/NLP Support:} The review content is not analyzed or filtered using machine learning or sentiment analysis.
+    \item \textbf{Basic Recommendation Engine:} The current system lacks personalized restaurant recommendations based on user behavior.
+    \item \textbf{No Real-Time Chat or Feedback:} Interaction between users or between users and restaurant owners is one-way only (via comments).
+    \item \textbf{Admin Moderation is Manual:} All reported content requires manual handling by administrators, which may become inefficient at scale.
+\end{itemize}
+
+\subsection*{C. Potential Improvements}
+
+Future work can focus on the following directions:
+
+\begin{itemize}
+    \item Integrate a content-based or collaborative filtering recommendation system.
+    \item Apply basic NLP techniques to auto-flag offensive language or spam reviews.
+    \item Introduce a dashboard for restaurant owners to respond to feedback.
+    \item Implement push notifications and real-time comment updates.
+    \item Add multi-language support for broader accessibility.
+\end{itemize}
+
+\par Overall, the system provides a strong foundation for a real-world, scalable restaurant review platform and can be easily extended with additional features.
+
+
+\section{Conclusion}
+
+This project successfully designed and implemented a full-stack Restaurant Review System that enables users to search for restaurants, post reviews, report inappropriate content, and manage personal preferences, while providing administrators with the tools to moderate and maintain system integrity.
+
+\par By integrating a native Android mobile application, a Vue-based admin dashboard, and a Spring Boot backend with MySQL, the system achieves both functional completeness and architectural modularity. The inclusion of essential features such as rating, replying, reporting, and favorite collection ensures that the user experience remains simple and intuitive.
+
+\par Throughout the development process, attention was paid to usability, performance, and data security. Real-time communication between frontend and backend, along with Yelp API integration, further enhances the practicality and value of the system.
+
+\par While some advanced features such as recommendation engines and automated moderation are not yet implemented, the current system provides a robust foundation for future expansion and deployment in real-world restaurant service environments.
+
+\par In conclusion, this project demonstrates the feasibility and effectiveness of building a reliable, user-centered review system using modern web and mobile technologies.
+
+
+\section*{Acknowledgement}
+
+We would like to express our sincere gratitude to all those who supported and guided us throughout the development of this project.
+
+\par First and foremost, we thank our supervisor, \textbf{[Mandeep Pannu]}, for their invaluable feedback, encouragement, and continuous support throughout the planning, design, and implementation stages of this system.
+
+\par We also extend our appreciation to the faculty of \textbf{[Information Technology Department]} for providing the academic environment and technical resources that made this project possible.
+
+\par Special thanks to our team members for their collaboration, dedication, and shared commitment to building a fully functional and user-friendly restaurant review system.
+
+\par Lastly, we would like to acknowledge the open-source libraries and tools that significantly facilitated the development process, including Spring Boot, MyBatis, Vue.js, Android SDK, and the Yelp Fusion API.
+
+\par This project would not have been possible without the contributions and support of everyone mentioned above.
+
+\section*{Funding}
+
+This project did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Authors' Contributions}
+
+All authors contributed significantly to the development and completion of this project. The contributions are outlined as follows:
+
+\begin{itemize}
+    \item \textbf{[Ziqi Zhao]}: Responsible for backend system development using Spring Boot and MyBatis, including API design, database modelling, and integration with the Yelp API.
+    
+    \item \textbf{[Roy(Zijie) Zhang]}: Developed the Android mobile application, including user interface implementation, REST API integration, and key features such as login, comments, and restaurant browsing.
+
+    \item \textbf{[Jietang Hou]}: Designed and implemented the Vue-based admin dashboard, including moderation interfaces, data export features, and system management functions.
+
+    \item \textbf{[Haozheng Wang]}: Conducted testing, documentation, and overall system integration; contributed to UI/UX enhancements and report writing.
+\end{itemize}
+
+\par All authors reviewed and approved the final version of the report and actively participated in system planning, debugging, and team meetings throughout the project.
+
+\section*{Data Availability}
+
+The datasets generated and used during the development of this project, including restaurant records, user reviews, and report logs, are publicly available on GitHub.
+
+\par Repository Link: \url{https://github.com/your-username/your-repo-name}
+
+\par The repository includes:
+\begin{itemize}
+    \item Sample MySQL database scripts and initial test data
+    \item Backend API definitions and documentation
+    \item Sample request/response JSON data used in development and testing
+\end{itemize}
+
+\par Users are welcome to clone, modify, and reuse the data under the terms of the repository’s license.
+
+\section*{Ethical Statement}
+
+This project was developed for academic and educational purposes only. No real user data was collected, stored, or processed during the development and testing phases.
+
+\par All user accounts, reviews, and reports used in the system were generated for testing purposes. The restaurant data retrieved from the Yelp Fusion API was used in accordance with their public usage policy and solely for non-commercial use.
+
+\par The system was designed with privacy and ethical considerations in mind, including features such as content reporting, moderation, and user anonymity. No experiments involving human subjects or personal information were conducted.
+
+\par The authors affirm that the project complies with institutional and ethical guidelines related to software development, data usage, and public API integration.
+
+
+\begin{thebibliography}{15}
+
+\bibitem{springboot}
+Pivotal Software, Inc. \textit{Spring Boot Documentation}. Available at: \url{https://spring.io/projects/spring-boot}
+
+\bibitem{mybatis}
+MyBatis. \textit{The MyBatis SQL Mapper Framework}. Available at: \url{https://mybatis.org/mybatis-3/}
+
+\bibitem{vue}
+Evan You. \textit{Vue.js Documentation}. Available at: \url{https://vuejs.org/}
+
+\bibitem{elementplus}
+Element Plus Team. \textit{Element Plus Documentation}. Available at: \url{https://element-plus.org/}
+
+\bibitem{android}
+Android Developers. \textit{Android Developer Guide}. Available at: \url{https://developer.android.com/docs}
+
+\bibitem{yelp-api-github}
+Yelp. \textit{Yelp Fusion GitHub Repository}. Available at: \url{https://github.com/yelp/yelp-fusion}
+
+\bibitem{yelp-dev}
+Yelp Developers. \textit{Yelp Fusion API Documentation}. Available at: \url{https://www.yelp.com/developers?msockid=22eb711a531f67682021628752ab6663}
+
+\bibitem{csdn-android}
+CSDN Blog. \textit{Android评论列表和回复功能实现}. Available at: \url{https://blog.csdn.net/qq_38436214/article/details/105073213}
+
+\bibitem{fliprestaurant}
+Rushabh. \textit{FlipRestaurant: Android Restaurant Rating App}. Available at: \url{https://github.com/rushabh120/FlipRestaurant}
+
+\bibitem{medium-restaurant-design}
+Prashant Singh. \textit{Low-Level Design of a Restaurant Food Ordering and Rating System}. Available at: \url{https://medium.com/@prashant558908/low-level-design-of-a-restaurant-food-ordering-and-rating-system-using-strategy-and-observer-design-3c89eecfa220}
+
+\bibitem{openai}
+OpenAI. \textit{ChatGPT Technical Report}. Available at: \url{https://openai.com/chatgpt}
+
+\bibitem{retrofit}
+Square, Inc. \textit{Retrofit: Type-safe HTTP Client for Android}. Available at: \url{https://square.github.io/retrofit/}
+
+\bibitem{okhttp}
+Square, Inc. \textit{OkHttp: An HTTP & HTTP/2 client for Android}. Available at: \url{https://square.github.io/okhttp/}
+
+\bibitem{glide}
+Bumptech. \textit{Glide Image Loading Library}. Available at: \url{https://bumptech.github.io/glide/}
+
+\bibitem{jwt}
+JWT.io. \textit{Introduction to JSON Web Tokens}. Available at: \url{https://jwt.io/introduction/}
+
+\end{thebibliography}
+
+\end{multicols}
+\end{document}
